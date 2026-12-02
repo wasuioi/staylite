@@ -9,6 +9,14 @@
         <p id="hotel-city"></p>
         <p id="hotel-price"></p>
         <p id="hotel-availability"></p>
+        <form id="booking-form" hidden>
+            <label for="guest-name">ชื่อผู้จอง</label>
+            <input id="guest-name" name="guestName" type="text" required>
+            <label for="guest-count">จำนวนผู้เข้าพัก</label>
+            <input id="guest-count" name="guestCount" type="number" min="1" step="1" required>
+            <button type="submit">ตรวจสอบข้อมูลจอง</button>
+        </form>
+        <p id="booking-summary"></p>
         <a href="./hotel-card.html">กลับไปหน้าค้นหาที่พัก</a>
     </body>
 </html>
