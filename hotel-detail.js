@@ -8,6 +8,8 @@ const bookingForm = document.querySelector("#booking-form")
 const guestNameInput = document.querySelector("#guest-name")
 const guestCountInput = document.querySelector("#guest-count")
 const bookingSummary = document.querySelector("#booking-summary")
+const checkInInput = document.querySelector("#booking-check-in")
+const checkOutInput = document.querySelector("#booking-check-out")
 
 const params = new URLSearchParams(window.location.search)
 const hotelId = params.get("id")
@@ -35,16 +37,40 @@ if(hotelId === null || hotelId.trim() === ""){
     console.log(selectedHotel)
 }
 
+checkInInput.addEventListener("change", () => {
+    const nextDate = checkInInput.valueAsDate
+
+    if(nextDate === null){
+        checkOutInput.min="";
+        return;
+    }
+
+    nextDate.setUTCDate(nextDate.getUTCDate() + 1)
+    checkOutInput.min = nextDate.toISOString().slice(0,10)
+
+    if (checkOutInput.value !== "" &&
+        checkOutInput.value < checkOutInput.min){
+        checkOutInput.value = ""
+    }
+})
+
 bookingForm.addEventListener("submit",(event) =>{
     event.preventDefault();
 
     const guestName = guestNameInput.value.trim()
     const guestCount = guestCountInput.valueAsNumber
+    const checkIn = checkInInput.value;
+    const checkOut = checkOutInput.value;
 
     if(guestName === ""){
         bookingSummary.textContent = "กรุณากรอกชื่อผู้จอง"
         return
     }
+    if(checkOut <= checkIn){
+        bookingSummary.textContent = "วันออกต้องหลังวันเข้าพักอย่างน้อยหนึ่งวัน"
+        return
+    }
 
-    bookingSummary.textContent = `ผู้จอง ${guestName} จำนวน ${guestCount} คน`
+    bookingSummary.textContent =
+    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut}`
 })
