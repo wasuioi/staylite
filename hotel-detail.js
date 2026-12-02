@@ -13,6 +13,7 @@ const checkOutInput = document.querySelector("#booking-check-out")
 
 const params = new URLSearchParams(window.location.search)
 const hotelId = params.get("id")
+let selectedHotel
 
 console.log(hotelId)
 console.log(typeof hotelId)
@@ -21,7 +22,7 @@ if(hotelId === null || hotelId.trim() === ""){
     hotelName.textContent = "ไม่ได้ระบุที่พัก"
 } else {
     const selectedId = Number(hotelId)
-    const selectedHotel = hotels.find((hotel) => hotel.id === selectedId)
+    selectedHotel = hotels.find((hotel) => hotel.id === selectedId)
 
     if(selectedHotel === undefined){
         hotelName.textContent = "ไม่พบที่พัก"
@@ -57,6 +58,12 @@ checkInInput.addEventListener("change", () => {
 bookingForm.addEventListener("submit",(event) =>{
     event.preventDefault();
 
+    if(selectedHotel === undefined || !selectedHotel.available){
+        bookingSummary.textContent = "ที่พักนี้ไม่พร้อมจอง"
+        return
+    }
+    console.log(selectedHotel.price)
+
     const guestName = guestNameInput.value.trim()
     const guestCount = guestCountInput.valueAsNumber
     const checkIn = checkInInput.value;
@@ -71,6 +78,13 @@ bookingForm.addEventListener("submit",(event) =>{
         return
     }
 
+    const millisecondsPerDay = 24 * 60 * 60 * 1000
+    const stayMilliseconds = checkOutInput.valueAsNumber - checkInInput.valueAsNumber
+    const nights = stayMilliseconds / millisecondsPerDay
+    const totalPrice = nights * selectedHotel.price
+
+    console.log(nights);
+
     bookingSummary.textContent =
-    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut}`
+    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} ราคาประมาณ ${totalPrice} บาท`
 })
