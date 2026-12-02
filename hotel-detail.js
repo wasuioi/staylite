@@ -1,4 +1,5 @@
 import { hotels } from "./hotels.js"
+import { calculateNights } from "./work/build/booking.js"
 
 const hotelName = document.querySelector("#hotel-name")
 const hotelCity = document.querySelector("#hotel-city")
@@ -73,18 +74,26 @@ bookingForm.addEventListener("submit",(event) =>{
         bookingSummary.textContent = "กรุณากรอกชื่อผู้จอง"
         return
     }
-    if(checkOut <= checkIn){
-        bookingSummary.textContent = "วันออกต้องหลังวันเข้าพักอย่างน้อยหนึ่งวัน"
+
+    const booking = {
+        hotelId: selectedHotel.id,
+        guestName,
+        guestCount,
+        checkIn,
+        checkOut
+    }
+
+    const nights = calculateNights(booking)
+
+    if(nights === undefined){
+        bookingSummary.textContent = "กรุณาตรวจสอบวันเข้าพักและวันออก"
         return
     }
 
-    const millisecondsPerDay = 24 * 60 * 60 * 1000
-    const stayMilliseconds = checkOutInput.valueAsNumber - checkInInput.valueAsNumber
-    const nights = stayMilliseconds / millisecondsPerDay
     const totalPrice = nights * selectedHotel.price
 
     console.log(nights);
 
     bookingSummary.textContent =
-    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} ราคาประมาณ ${totalPrice} บาท`
+    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} รวม ${nights} คืน ราคาประมาณ ${totalPrice} บาท`
 })
