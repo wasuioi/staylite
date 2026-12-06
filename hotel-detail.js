@@ -16,8 +16,8 @@ const params = new URLSearchParams(window.location.search)
 const hotelId = params.get("id")
 let selectedHotel
 
-console.log(hotelId)
-console.log(typeof hotelId)
+// console.log(hotelId)
+// console.log(typeof hotelId)
 
 if(hotelId === null || hotelId.trim() === ""){
     hotelName.textContent = "ไม่ได้ระบุที่พัก"
@@ -36,7 +36,7 @@ if(hotelId === null || hotelId.trim() === ""){
             bookingForm.hidden = false;
         }
     }
-    console.log(selectedHotel)
+    // console.log(selectedHotel)
 }
 
 checkInInput.addEventListener("change", () => {
@@ -56,14 +56,14 @@ checkInInput.addEventListener("change", () => {
     }
 })
 
-bookingForm.addEventListener("submit",(event) =>{
+bookingForm.addEventListener("submit", async (event) =>{
     event.preventDefault();
 
     if(selectedHotel === undefined || !selectedHotel.available){
         bookingSummary.textContent = "ที่พักนี้ไม่พร้อมจอง"
         return
     }
-    console.log(selectedHotel.price)
+    // console.log(selectedHotel.price)
 
     const guestName = guestNameInput.value.trim()
     const guestCount = guestCountInput.valueAsNumber
@@ -83,6 +83,8 @@ bookingForm.addEventListener("submit",(event) =>{
         checkOut
     }
 
+    const bookingJson = JSON.stringify(booking)
+
     const nights = calculateNights(booking)
 
     if(nights === undefined){
@@ -90,9 +92,27 @@ bookingForm.addEventListener("submit",(event) =>{
         return
     }
 
+    try {    const result = await fetch("http://127.0.0.1:3000/bookings", {
+            method: "post",
+            headers: {"Content-Type" : "application/json" },
+            body: bookingJson
+        });
+        // console.log(result.status)
+        // console.log(result.ok)
+        const data = await result.json()
+
+        if(!result.ok){
+            bookingSummary.textContent = data.error
+            return
+        }
+    } catch (error) {
+        bookingSummary.textContent = "ติดต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่"
+        return
+    }
+
     const totalPrice = nights * selectedHotel.price
 
-    console.log(nights);
+    // console.log(nights);
 
     bookingSummary.textContent =
     `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} รวม ${nights} คืน ราคาประมาณ ${totalPrice} บาท`
