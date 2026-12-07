@@ -64,7 +64,6 @@ bookingForm.addEventListener("submit", async (event) =>{
         return
     }
     // console.log(selectedHotel.price)
-
     const guestName = guestNameInput.value.trim()
     const guestCount = guestCountInput.valueAsNumber
     const checkIn = checkInInput.value;
@@ -83,8 +82,6 @@ bookingForm.addEventListener("submit", async (event) =>{
         checkOut
     }
 
-    const bookingJson = JSON.stringify(booking)
-
     const nights = calculateNights(booking)
 
     if(nights === undefined){
@@ -92,6 +89,8 @@ bookingForm.addEventListener("submit", async (event) =>{
         return
     }
 
+    let bookingId
+    const bookingJson = JSON.stringify(booking)
     try {    const result = await fetch("http://127.0.0.1:3000/bookings", {
             method: "post",
             headers: {"Content-Type" : "application/json" },
@@ -105,6 +104,7 @@ bookingForm.addEventListener("submit", async (event) =>{
             bookingSummary.textContent = data.error
             return
         }
+        bookingId = data.id
     } catch (error) {
         bookingSummary.textContent = "ติดต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่"
         return
@@ -115,5 +115,5 @@ bookingForm.addEventListener("submit", async (event) =>{
     // console.log(nights);
 
     bookingSummary.textContent =
-    `ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} รวม ${nights} คืน ราคาประมาณ ${totalPrice} บาท`
+    `รหัสเลขการจอง ${bookingId} ผู้จอง ${guestName} จำนวน ${guestCount} คน เข้าพัก ${checkIn} ออก ${checkOut} รวม ${nights} คืน ราคาประมาณ ${totalPrice} บาท`
 })
