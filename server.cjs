@@ -3,8 +3,17 @@ const cors = require("cors");
 const app = express();
 app.use("/bookings", cors({ origin: "http://127.0.0.1:5500"}));
 
-app.get("/ready", (request, response) => {
-    response.json({status : "ok"});
+const { Pool } = require("pg")
+const pool = new Pool({ connectionTimeoutMillis: 5000});
+
+
+app.get("/ready", async (request, response) => {
+    try {
+        await pool.query("SELECT 1 AS ok");
+        response.json({status : "ok"});
+    }catch (error){
+        return response.status(503).json({ status: "database unavailable"});
+    }
 });
 
 app.use(express.json());
@@ -20,14 +29,19 @@ function isCalendarDate(value){
     return dateText === value;
 }
 
-app.post("/bookings",(request,response) => {
+app.post("/bookings", async (request,response) => {
     if(request.body === undefined){
         return response.status(400).json({error : "Missing booking body"})
     }
-    const guestCount = request.body.guestCount;
+    const hotelId = request.body.hotelId;
     const guestName = request.body.guestName;
+    const guestCount = request.body.guestCount;
     const checkIn = request.body.checkIn;
     const checkOut = request.body.checkOut;
+
+    if(!Number.isInteger(hotelId) || hotelId < 1){
+        return response.status(400).json({error: "Invalid hotel id"});
+    }
 
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
     if(typeof checkIn !== "string" || typeof checkOut !== "string" || !datePattern.test(checkIn) || !datePattern.test(checkOut) || checkOut <= checkIn){
@@ -48,7 +62,16 @@ app.post("/bookings",(request,response) => {
         return response.status(400).json({ error: "Invalid guest count"
         });
     }
-    response.json(request.body);
+    try {
+        const values = [hotelId, guestName, guestCount, checkIn, checkOut];
+        const result = await pool.query(
+            "INSERT INTO bookings (hotel_id, guest_name, guest_count, check_in, check_out) VALUES ($1,$2,$3,$4,$5) RETURNING id;",
+            values
+        );
+        return response.status(201).json(result.rows[0]);
+    }catch (error){
+        return response.status(500).json({error: "Could not save booking"});
+    }
 });
 
 app.listen(3000, "127.0.0.1");
