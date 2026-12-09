@@ -74,4 +74,20 @@ app.post("/bookings", async (request,response) => {
     }
 });
 
+app.get("/bookings/:id", async (request, response) => {
+    const bookingId = Number(request.params.id);
+    if(!Number.isInteger(bookingId) || bookingId < 1){
+        return response.status(400).json({error: "Invalid booking ID"});
+    }
+    try{
+        const result = await pool.query("SELECT id, hotel_id, guest_count, to_char(check_in, 'YYYY-MM-DD') AS check_in, to_char(check_out, 'YYYY-MM-DD') AS check_out FROM bookings WHERE id = $1",[bookingId]);
+        if(result.rows.length === 0){
+            return response.status(404).json({error: "Booking not found"});
+        }
+        return response.json(result.rows[0]);
+    } catch (error) {
+        return response.status(500).json({error: "Could not load booking"});
+    }
+})
+
 app.listen(3000, "127.0.0.1");
