@@ -14,7 +14,7 @@ The frontend uses HTML, CSS, and JavaScript, with TypeScript for the search and 
 
 ## Run locally on Windows
 
-**Prerequisites:** Node.js and npm, a running PostgreSQL server, pgAdmin or another SQL client, and VS Code with the Live Server extension.
+**Prerequisites:** Node.js and npm, a running PostgreSQL server, and pgAdmin or another SQL client.
 
 ### 1. Install dependencies and build
 
@@ -25,7 +25,7 @@ npm.cmd ci
 npm.cmd run build
 ```
 
-The build compiles the TypeScript modules into `work/build`, where the browser loads them. Run the build again after changing a TypeScript file.
+The build compiles the TypeScript modules and copies the HTML and browser JavaScript into `public/`. Run it again after changing frontend files.
 
 ### 2. Create the database
 
@@ -42,7 +42,7 @@ $env:PGDATABASE = "staylite_dev"
 $env:PGUSER = "postgres"
 $env:PGPASSWORD = (Get-Credential -UserName $env:PGUSER -Message "PostgreSQL password").GetNetworkCredential().Password
 
-node .\server.cjs
+npm.cmd start
 ```
 
 Enter your PostgreSQL password when prompted. PowerShell passes it to the server through an environment variable. Keep database credentials out of files committed to Git.
@@ -51,7 +51,7 @@ Open [the readiness endpoint](http://127.0.0.1:3000/ready). A response of `{"sta
 
 ### 4. Create and look up a test booking
 
-Open [hotel-card.html](hotel-card.html) with **Live Server**, then visit [the hotel search page](http://127.0.0.1:5500/hotel-card.html). Use the exact host and port in the link because the API allows the origin `http://127.0.0.1:5500`.
+Visit [the hotel search page](http://127.0.0.1:3000/). Express serves the frontend and booking API from the same origin.
 
 1. Enter `Bangkok`, select check-in and check-out dates, and search. Open **Siam** from the results.
 2. Enter a sample guest name, a guest count, and a check-out date after the check-in date. Submit the form.
@@ -74,3 +74,9 @@ WHERE id = 123;
 | `GET /bookings/:id` | Returns `200` with `id`, `hotel_id`, `guest_count`, `check_in`, and `check_out`. Dates use `YYYY-MM-DD`. Returns `400` for an invalid ID or `404` if no booking matches. |
 
 The first version covers the flow from hotel search to booking lookup. React is planned for a later learning milestone.
+
+## Vercel deployment
+
+Connect the repository to Vercel using the Express preset. Connect a separate PostgreSQL database, run [db/schema.sql](db/schema.sql) once, and set its pooled connection string as `DATABASE_URL`. Open `/ready` to confirm the API can query the bookings table.
+
+The public demo uses sample hotels and saves a fixed demo guest name. Booking lookup returns the reservation ID, hotel ID, guest count, and stay dates.

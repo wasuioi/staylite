@@ -1,6 +1,10 @@
 import { hotels } from "./hotels.js"
 import { calculateNights } from "./work/build/booking.js"
 
+const bookingPath = location.port === "5500" && location.hostname === "127.0.0.1"
+    ? "http://127.0.0.1:3000/bookings"
+    : "/bookings";
+
 const hotelName = document.querySelector("#hotel-name")
 const hotelCity = document.querySelector("#hotel-city")
 const hotelPrice = document.querySelector("#hotel-price")
@@ -91,7 +95,8 @@ bookingForm.addEventListener("submit", async (event) =>{
 
     let bookingId
     const bookingJson = JSON.stringify(booking)
-    try {    const result = await fetch("http://127.0.0.1:3000/bookings", {
+    try {
+        const result = await fetch(bookingPath, {
             method: "post",
             headers: {"Content-Type" : "application/json" },
             body: bookingJson

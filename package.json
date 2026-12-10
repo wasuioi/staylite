@@ -4,7 +4,8 @@
   "description": "",
   "main": "find_available_hotels.js",
   "scripts": {
-    "build": "tsc hotel-search.ts booking.ts --target ES2022 --module ES2022 --outDir work/build",
+    "build": "tsc hotel-search.ts booking.ts --target ES2022 --module ES2022 --outDir work/build && node prepare-public.cjs",
+    "start": "node server.cjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
