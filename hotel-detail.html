@@ -2,7 +2,9 @@
 <html lang="th">
     <head>
         <meta charset="UTF-8">
-         <script type="module" src="./hotel-detail.js" defer></script>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+         <title>StayLite Booking</title>
+        <script type="module" src="./hotel-detail.js" defer></script>
     </head>
     <body>
         <h1 id="hotel-name">รายละเอียดที่พัก</h1>
@@ -11,7 +13,7 @@
         <p id="hotel-availability"></p>
         <form id="booking-form" hidden>
             <label for="guest-name">ชื่อผู้จอง</label>
-            <input id="guest-name" name="guestName" type="text" required>
+            <input id="guest-name" name="guestName" type="text" placeholder="ชื่อสมมติ" maxlength="100" required>
             <label for="guest-count">จำนวนผู้เข้าพัก</label>
             <input id="guest-count" name="guestCount" type="number" min="1" step="1" required>
             <label for="booking-check-in">วันเข้าพัก</label>
