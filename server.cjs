@@ -1,22 +1,35 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("node:path");
 const app = express();
+app.disable("x-powered-by");
 app.use("/bookings", cors({ origin: "http://127.0.0.1:5500"}));
 
 const { Pool } = require("pg")
-const pool = new Pool({ connectionTimeoutMillis: 5000});
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL,
+    connectionTimeoutMillis: 5000,
+    max: 5,
+});
+
+app.get("/", (_request, response) => response.redirect("/hotel-card.html"));
+app.use(express.static(path.join(__dirname, "public")));
 
 
 app.get("/ready", async (request, response) => {
     try {
-        await pool.query("SELECT 1 AS ok");
+        await pool.query("SELECT 1 FROM bookings LIMIT 1");
         response.json({status : "ok"});
     }catch (error){
         return response.status(503).json({ status: "database unavailable"});
     }
 });
 
-app.use(express.json());
+app.use("/bookings", (_request, response, next) => {
+    response.set("Cache-Control", "no-store");
+    next();
+});
+app.use(express.json({ limit: "4kb" }));
 
 function isCalendarDate(value){
     const date = new Date(value);
@@ -30,7 +43,7 @@ function isCalendarDate(value){
 }
 
 app.post("/bookings", async (request,response) => {
-    if(request.body === undefined){
+    if(!request.body || typeof request.body !== "object" || Array.isArray(request.body)){
         return response.status(400).json({error : "Missing booking body"})
     }
     const hotelId = request.body.hotelId;
@@ -53,7 +66,7 @@ app.post("/bookings", async (request,response) => {
         });
     }
 
-    if(typeof guestName !== "string" || guestName.trim() === ""){
+    if(typeof guestName !== "string" || guestName.trim() === "" || guestName.length > 100){
         return response.status(400).json({error: "Invalid guest name"
         });
     }
@@ -63,7 +76,8 @@ app.post("/bookings", async (request,response) => {
         });
     }
     try {
-        const values = [hotelId, guestName, guestCount, checkIn, checkOut];
+        const savedName = process.env.VERCEL ? "Demo Guest" : guestName.trim();
+        const values = [hotelId, savedName, guestCount, checkIn, checkOut];
         const result = await pool.query(
             "INSERT INTO bookings (hotel_id, guest_name, guest_count, check_in, check_out) VALUES ($1,$2,$3,$4,$5) RETURNING id;",
             values
@@ -90,4 +104,8 @@ app.get("/bookings/:id", async (request, response) => {
     }
 })
 
-app.listen(3000, "127.0.0.1");
+if (require.main === module) {
+    app.listen(Number(process.env.PORT || 3000), "127.0.0.1");
+}
+
+module.exports = app;
