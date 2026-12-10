@@ -7,3 +7,6 @@
 /optional_properties.ts
 /type_narrowing.ts
 /uniontype.ts
+/public/
+/.vercel/
+/.env*
